@@ -382,29 +382,49 @@ class McpTools {
     final context = navigatorKey.currentContext;
     if (destination == 'settings') {
       if (nav == null) throw McpToolException('Navigator 尚未就绪');
-      await nav.push(MaterialPageRoute(builder: (_) => const SettingsPage()));
+      // Navigator.push 的 Future 在路由被 pop 时才完成；这里不能 await，
+      // 否则 MCP 调用会一直挂到用户离开页面。
+      unawaited(
+        nav.push(
+          MaterialPageRoute(
+            settings: const RouteSettings(name: 'settings'),
+            builder: (_) => const SettingsPage(),
+          ),
+        ),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 220));
       return {'ok': true, 'destination': destination, 'route': McpRouteTracker.current};
     }
     if (destination == 'search') {
       if (nav == null) throw McpToolException('Navigator 尚未就绪');
       final query = args['query']?.toString();
-      await nav.push(
-        MaterialPageRoute(builder: (_) => SearchPage(initialQuery: query)),
+      unawaited(
+        nav.push(
+          MaterialPageRoute(
+            settings: const RouteSettings(name: 'search'),
+            builder: (_) => SearchPage(initialQuery: query),
+          ),
+        ),
       );
+      await Future<void>.delayed(const Duration(milliseconds: 220));
       return {'ok': true, 'destination': destination, 'route': McpRouteTracker.current};
     }
     if (destination == 'topic') {
       if (nav == null) throw McpToolException('Navigator 尚未就绪');
       final topicId = _intOf(args['topic_id'], 0);
       if (topicId <= 0) throw McpToolException('destination=topic 需要正整数 topic_id');
-      await nav.push(
-        MaterialPageRoute(
-          builder: (_) => TopicDetailPage(
-            topicId: topicId,
-            scrollToPostNumber: _intOrNull(args['post_number']),
+      unawaited(
+        nav.push(
+          MaterialPageRoute(
+            settings: RouteSettings(name: 'topic/$topicId'),
+            builder: (_) => TopicDetailPage(
+              topicId: topicId,
+              scrollToPostNumber: _intOrNull(args['post_number']),
+            ),
           ),
         ),
       );
+      await Future<void>.delayed(const Duration(milliseconds: 220));
       return {
         'ok': true,
         'destination': destination,
@@ -415,6 +435,8 @@ class McpTools {
     if (!tabs.contains(destination)) {
       throw McpToolException('不支持的 destination: $destination');
     }
+    // 从详情/设置页切 tab 时先回到根路由，避免页面盖住目标 tab。
+    nav?.popUntil((route) => route.isFirst);
     container.read(navDestinationRequestProvider.notifier).state =
         NavDestinationRequest(
           targetId: destination,

@@ -156,7 +156,7 @@ class McpUiBridge {
     if (boundary == null) {
       return {'ok': false, 'error': '截图边界尚未挂载'};
     }
-    final ratio = pixelRatio.clamp(0.2, 1.0).toDouble();
+    final ratio = pixelRatio.clamp(0.2, 2.0).toDouble();
     final image = await boundary.toImage(pixelRatio: ratio);
     try {
       final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
@@ -290,39 +290,78 @@ class McpUiBridge {
     }
 
     final focused = _findFocusedTextField();
-    if (focused == null) {
+    if (focused != null) {
+      final data = focused.node.getSemanticsData();
+      final owner = _owner;
+      if (owner != null && data.hasAction(SemanticsAction.setText)) {
+        owner.performAction(focused.node.id, SemanticsAction.setText, text);
+        await Future<void>.delayed(const Duration(milliseconds: 180));
+        return {
+          'ok': true,
+          'method': 'setText',
+          'label': _clean(data.label),
+          'value': _clean(focused.node.getSemanticsData().value),
+          'route': _route,
+        };
+      }
+      if (owner != null && data.hasAction(SemanticsAction.paste)) {
+        await Clipboard.setData(ClipboardData(text: text));
+        owner.performAction(focused.node.id, SemanticsAction.paste);
+        await Future<void>.delayed(const Duration(milliseconds: 180));
+        return {
+          'ok': true,
+          'method': 'paste',
+          'label': _clean(data.label),
+          'value': _clean(focused.node.getSemanticsData().value),
+          'route': _route,
+        };
+      }
+    }
+
+    // 很多 Flutter 输入框（自定义搜索栏等）没有暴露 setText/paste 语义动作。
+    // 直接找到 EditableText，聚焦后写 controller，绕开系统输入法。
+    final editable = _findEditableText(focusedOnly: true) ??
+        _findEditableText(focusedOnly: false);
+    if (editable != null) {
+      editable.widget.focusNode.requestFocus();
+      await Future<void>.delayed(const Duration(milliseconds: 140));
+      final value = TextEditingValue(
+        text: text,
+        selection: TextSelection.collapsed(offset: text.length),
+      );
+      editable.userUpdateTextEditingValue(value, null);
+      await Future<void>.delayed(const Duration(milliseconds: 180));
       return {
-        'ok': false,
-        'error': '没有找到已聚焦的输入框；请先 tap 输入框，或传 node_id/text_match',
+        'ok': true,
+        'method': 'editableText',
+        'label': editable.widget.controller.text,
+        'value': editable.widget.controller.text,
         'route': _route,
       };
     }
-    final data = focused.node.getSemanticsData();
-    final owner = _owner;
-    String method;
-    if (owner != null && data.hasAction(SemanticsAction.setText)) {
-      owner.performAction(focused.node.id, SemanticsAction.setText, text);
-      method = 'setText';
-    } else if (owner != null && data.hasAction(SemanticsAction.paste)) {
-      await Clipboard.setData(ClipboardData(text: text));
-      owner.performAction(focused.node.id, SemanticsAction.paste);
-      method = 'paste';
-    } else {
-      return {
-        'ok': false,
-        'error': '当前输入框不支持 setText/paste 语义动作',
-        'label': _clean(data.label),
-        'route': _route,
-      };
-    }
-    await Future<void>.delayed(const Duration(milliseconds: 180));
+
     return {
-      'ok': true,
-      'method': method,
-      'label': _clean(data.label),
-      'value': _clean(focused.node.getSemanticsData().value),
+      'ok': false,
+      'error': '没有找到可写入的输入框；请先 tap 输入框，或传 node_id/text_match',
       'route': _route,
     };
+  }
+
+  static EditableTextState? _findEditableText({required bool focusedOnly}) {
+    EditableTextState? first;
+    EditableTextState? focused;
+    void visit(Element element) {
+      if (element is StatefulElement && element.state is EditableTextState) {
+        final state = element.state as EditableTextState;
+        first ??= state;
+        if (state.widget.focusNode.hasFocus) focused = state;
+      }
+      element.visitChildren(visit);
+    }
+
+    final root = WidgetsBinding.instance.rootElement;
+    root?.visitChildren(visit);
+    return focusedOnly ? focused : (focused ?? first);
   }
 
   static Future<Map<String, Object?>> back() async {

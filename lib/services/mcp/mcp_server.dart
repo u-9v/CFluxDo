@@ -126,13 +126,16 @@ class McpServerRuntime {
     if (port != null) {
       final clamped = port.clamp(1024, 65535);
       await prefs.setInt(portKey, clamped);
-      _port = clamped;
     }
     if (token != null && token.trim().isNotEmpty) {
       await prefs.setString(tokenKey, token.trim());
-      _token = token.trim();
     }
-    if (enabled == false) {
+    // 未传参数时从持久化值重新读取，保证 MCP 内部改端口/令牌后重启也生效。
+    _port = prefs.getInt(portKey) ?? defaultPort;
+    _token = (prefs.getString(tokenKey) ?? defaultToken).trim();
+    if (_token.isEmpty) _token = defaultToken;
+    final effectiveEnabled = enabled ?? prefs.getBool(enabledKey) ?? true;
+    if (!effectiveEnabled) {
       await stop();
       return;
     }
