@@ -9,6 +9,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 import '../../models/topic.dart';
 import '../../models/category.dart';
+import '../../models/reading_font_scope.dart';
 import '../../models/topic_card_style.dart';
 import '../../providers/discourse_providers.dart';
 import '../../providers/preferences_provider.dart';
@@ -381,7 +382,9 @@ class TopicCard extends ConsumerWidget {
     // 私信卡主题行字号在 _buildMessageBody 内部另定,不走这里
     final mj = theme.extension<MojianTokens>();
     final titleStyle = theme.textTheme.bodyMedium?.copyWith(
-      fontSize: mj != null ? style.titleFontSize + 1.5 : style.titleFontSize,
+      fontSize:
+          ReadingFontScope.unifiedFontSize ??
+          (mj != null ? style.titleFontSize + 1.5 : style.titleFontSize),
       fontWeight: mj != null || !isFullyRead
           ? FontWeight.w600
           : FontWeight.w500,

@@ -18,6 +18,19 @@ CFluxDo 源自 FluxDO 0.2.28，已脱离 fork 关系独立维护，并持续同�
 - 包名是 `com.github.molchuan.cfluxdo`，与官方 FluxDO 不同：两者可以并存，但不能互相覆盖安装，登录态和设置也互不相通。
 - 应用内「关于 → 检查更新」会从本仓库的 Releases 获取正式版：Android 按手机架构挑选安装包在应用内下载；桌面版只提示并打开下载页面。
 
+## 本 fork：MCP / 统一字号 / 自动编译
+
+本仓库是 [u-9v/CFluxDo](https://github.com/u-9v/CFluxDo)，在原 CFluxDo 上增加了：
+
+- 应用内 MCP 服务（UI 快照、点击、输入、导航、设置、截图）
+- 首页话题卡标题与帖子正文的**统一字号**（`cfluxdo_font_unify`）
+- 通过 MCP 的配置热更新与 APK OTA
+- GitHub Actions 自动编译（`ci-latest` Release）
+- 每日自动同步上游（冲突优先保留本 fork 功能）
+
+包名改为 `com.github.u9v.cfluxdo`，可与官方 FluxDO、原 CFluxDo 同时安装。
+连接方式、工具列表、热更新字段与验证记录见 [docs/mcp.md](docs/mcp.md)。
+
 ## 它怎么连接 linux.do
 
 从 1.1.0 起，CFluxDo 默认不依赖任何中转服务，由 App 自己在 Cloudflare 共享池里找能连上 linux.do 的节点：

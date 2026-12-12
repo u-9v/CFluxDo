@@ -6,6 +6,7 @@ import 'package:fluxdo_render/fluxdo_render.dart' show FluxdoRenderStyle;
 import 'package:common_ui/common_ui.dart' show MenuQuickActionStyle;
 import 'package:m3e_ui/m3e_ui.dart' show SegmentedCardStyle;
 
+import '../models/reading_font_scope.dart';
 import 'claude_theme.dart';
 import 'theme_resolver.dart';
 
@@ -330,12 +331,15 @@ class MojianTheme {
   /// Claude = 行高 1.6、正文深暖色。
   static TextStyle? postBodyStyle(ThemeData theme, double contentFontScale) {
     final base = theme.textTheme.bodyMedium;
-    final size = (base?.fontSize ?? 14) * contentFontScale;
+    // MCP 统一字号优先：首页话题卡标题与正文都直接使用同一个 sp，
+    // 不再分别叠加 contentFontScale / titleFontSize 的差异。
+    final unified = ReadingFontScope.unifiedFontSize;
+    final size = unified ?? (base?.fontSize ?? 14) * contentFontScale;
     final mj = theme.extension<MojianTokens>();
     if (mj != null) {
       return base?.copyWith(
         height: 1.72,
-        fontSize: size * 15 / 14,
+        fontSize: unified ?? size * 15 / 14,
         color: mj.inkBody,
       );
     }
@@ -343,11 +347,11 @@ class MojianTheme {
     if (cl != null) {
       return base?.copyWith(
         height: 1.6,
-        fontSize: size,
+        fontSize: unified ?? size,
         color: cl.textPrimary,
       );
     }
-    return base?.copyWith(height: 1.5, fontSize: size);
+    return base?.copyWith(height: 1.5, fontSize: unified ?? size);
   }
 
   /// 由任意种子色(系统壁纸取色)推出墨笺可用的强调色明/暗两档:保留色相,

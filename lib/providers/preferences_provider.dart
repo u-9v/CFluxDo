@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/legacy.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../constants/composer_tool_defaults.dart';
+import '../models/reading_font_scope.dart';
 import '../models/topic_card_style.dart';
 import '../models/vscode_body_style.dart';
 import '../navigation/nav_action_bus.dart';
@@ -105,6 +106,13 @@ class AppPreferences {
 
   /// 内容字体缩放比例，范围 0.8 ~ 1.4，默认 1.0
   final double contentFontScale;
+
+  /// 统一阅读字号（sp）。
+  ///
+  /// 非 null 时，首页话题卡标题与帖子正文都直接使用该字号，不再分别受
+  /// [contentFontScale] 和 [TopicCardStyle.titleFontSize] 影响。MCP 的
+  /// `font.unify` 写入这个值，用来保证两处字号严格一致。
+  final double? unifiedReadingFontSize;
 
   /// 分享图片主题索引
   final int shareImageThemeIndex;
@@ -333,6 +341,7 @@ class AppPreferences {
     required this.longPressPreview,
     required this.openExternalLinksInAppBrowser,
     required this.contentFontScale,
+    this.unifiedReadingFontSize,
     required this.shareImageThemeIndex,
     required this.autoFillLogin,
     this.homeRefreshButton = false,
@@ -406,6 +415,7 @@ class AppPreferences {
     bool? longPressPreview,
     bool? openExternalLinksInAppBrowser,
     double? contentFontScale,
+    Object? unifiedReadingFontSize = _unset,
     int? shareImageThemeIndex,
     bool? autoFillLogin,
     bool? homeRefreshButton,
@@ -479,6 +489,9 @@ class AppPreferences {
       openExternalLinksInAppBrowser:
           openExternalLinksInAppBrowser ?? this.openExternalLinksInAppBrowser,
       contentFontScale: contentFontScale ?? this.contentFontScale,
+      unifiedReadingFontSize: identical(unifiedReadingFontSize, _unset)
+          ? this.unifiedReadingFontSize
+          : unifiedReadingFontSize as double?,
       shareImageThemeIndex: shareImageThemeIndex ?? this.shareImageThemeIndex,
       autoFillLogin: autoFillLogin ?? this.autoFillLogin,
       homeRefreshButton: homeRefreshButton ?? this.homeRefreshButton,
@@ -582,6 +595,8 @@ class PreferencesNotifier extends StateNotifier<AppPreferences> {
   static const String _openExternalLinksInAppBrowserKey =
       'pref_open_external_links_in_app_browser';
   static const String _contentFontScaleKey = 'pref_content_font_scale';
+  static const String _unifiedReadingFontSizeKey =
+      'pref_unified_reading_font_size';
   static const String _shareImageThemeIndexKey = 'pref_share_image_theme_index';
   static const String _autoFillLoginKey = 'pref_auto_fill_login';
   static const String _homeRefreshButtonKey = 'pref_home_refresh_button';
@@ -680,6 +695,9 @@ class PreferencesNotifier extends StateNotifier<AppPreferences> {
           openExternalLinksInAppBrowser:
               _prefs.getBool(_openExternalLinksInAppBrowserKey) ?? false,
           contentFontScale: _prefs.getDouble(_contentFontScaleKey) ?? 1.0,
+          unifiedReadingFontSize: _prefs.getDouble(
+            _unifiedReadingFontSizeKey,
+          ),
           // -1 = 从没选过（墨笺界面下默认墨笺版式，见 ShareImageTheme.initial）
           shareImageThemeIndex: _prefs.getInt(_shareImageThemeIndexKey) ?? -1,
           autoFillLogin: _prefs.getBool(_autoFillLoginKey) ?? true,
@@ -807,6 +825,7 @@ class PreferencesNotifier extends StateNotifier<AppPreferences> {
     isPortraitLocked = state.portraitLock;
     PredictiveBackSettings.enabled = state.predictiveBack;
     TopicCardStyleScope.current = state.topicCardStyle;
+    ReadingFontScope.unifiedFontSize = state.unifiedReadingFontSize;
     TopicCreationTimeScope.enabled.value = state.showTopicCreationTime;
     EmojiHandler.setPreference(state.emojiStyle);
     CfChallengeService().autoVerifyEnabled = state.autoCfChallenge;
@@ -857,8 +876,34 @@ class PreferencesNotifier extends StateNotifier<AppPreferences> {
   Future<void> setContentFontScale(double scale) async {
     // 限制范围在 0.8 ~ 1.4
     final clampedScale = scale.clamp(0.8, 1.4);
-    state = state.copyWith(contentFontScale: clampedScale);
+    // 手动缩放正文会打破 MCP 设置的两处字号统一，清掉统一覆盖。
+    final hadUnified = state.unifiedReadingFontSize != null;
+    state = state.copyWith(
+      contentFontScale: clampedScale,
+      unifiedReadingFontSize: hadUnified ? null : AppPreferences._unset,
+    );
+    if (hadUnified) {
+      ReadingFontScope.unifiedFontSize = null;
+      await _prefs.remove(_unifiedReadingFontSizeKey);
+    }
     await _prefs.setDouble(_contentFontScaleKey, clampedScale);
+  }
+
+  /// 设置统一阅读字号（首页话题卡标题 + 帖子正文严格同号）。
+  ///
+  /// 传 null 取消统一，恢复 [contentFontScale] 与
+  /// [TopicCardStyle.titleFontSize] 各自的独立控制。
+  Future<void> setUnifiedReadingFontSize(double? sp) async {
+    final value = sp?.clamp(13.0, 18.0);
+    if (state.unifiedReadingFontSize == value) return;
+    state = state.copyWith(unifiedReadingFontSize: value);
+    ReadingFontScope.unifiedFontSize = value;
+    TopicCardLayout.evictAll();
+    if (value == null) {
+      await _prefs.remove(_unifiedReadingFontSizeKey);
+    } else {
+      await _prefs.setDouble(_unifiedReadingFontSizeKey, value);
+    }
   }
 
   Future<void> setShareImageThemeIndex(int index) async {
@@ -1077,6 +1122,15 @@ class PreferencesNotifier extends StateNotifier<AppPreferences> {
 
   Future<void> setTopicCardStyle(TopicCardStyle style) async {
     if (state.topicCardStyle == style) return;
+    final titleSizeChanged =
+        style.titleFontSize != state.topicCardStyle.titleFontSize;
+    final hadUnified = state.unifiedReadingFontSize != null;
+    if (titleSizeChanged && hadUnified) {
+      // 用户手动改首页标题字号时取消统一覆盖，否则这个改动会被忽略。
+      state = state.copyWith(unifiedReadingFontSize: null);
+      ReadingFontScope.unifiedFontSize = null;
+      await _prefs.remove(_unifiedReadingFontSizeKey);
+    }
     state = state.copyWith(topicCardStyle: style);
     // 排版层直读全局快照(免逐调用点透传);stamp 含 style 保证重排,
     // evictAll 兜底清掉 LRU 里的旧排版

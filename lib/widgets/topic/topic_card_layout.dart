@@ -7,6 +7,7 @@ import '../../l10n/s.dart';
 import '../../models/category.dart';
 import '../../models/search_result.dart';
 import '../../models/topic.dart';
+import '../../models/reading_font_scope.dart';
 import '../../models/topic_card_style.dart';
 import '../../theme/mojian_theme.dart';
 import '../../utils/color_utils.dart';
@@ -660,8 +661,9 @@ class TopicCardLayout {
         : scheme.onSurface.withValues(alpha: 0.9);
     // 墨笺标题用宋体:同字号的宋体视觉上偏小,大一号半;已读只降颜色不降字重
     final titleFontSize = messageStyle
-        ? (baseText.fontSize ?? 14)
-        : (mjRow ? style.titleFontSize + 1.5 : style.titleFontSize);
+        ? (ReadingFontScope.unifiedFontSize ?? (baseText.fontSize ?? 14))
+        : (ReadingFontScope.unifiedFontSize ??
+              (mjRow ? style.titleFontSize + 1.5 : style.titleFontSize));
     final titleWeight = mjRow
         ? FontWeight.w600
         : messageStyle

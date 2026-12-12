@@ -73,6 +73,9 @@ import 'services/windows_protocol_registrar_stub.dart'
     if (dart.library.ffi) 'services/windows_protocol_registrar_io.dart';
 import 'services/background/background_notification_service.dart';
 import 'services/message_bus_service.dart';
+import 'services/mcp/mcp_route_tracker.dart';
+import 'services/mcp/mcp_server.dart';
+import 'services/mcp/mcp_ui_bridge.dart';
 import 'services/connectivity_service.dart';
 import 'services/log/json_file_handler.dart';
 import 'services/log/filtered_catcher_logger.dart';
@@ -812,11 +815,22 @@ class MainApp extends ConsumerWidget {
     final fullscreenSwipeBack = ref.watch(
       preferencesProvider.select((p) => p.fullscreenSwipeBack),
     );
+    // MCP 服务在根组件挂载后启动：即使还在引导页/登录页，AI 也能连上并观察。
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      unawaited(
+        McpServerRuntime.instance.bootstrap(
+          container: ProviderScope.containerOf(context, listen: false),
+          navigatorKey: navigatorKey,
+        ),
+      );
+    });
     ref.listen<Locale?>(localeProvider, (_, next) {
       unawaited(_syncSlangLocale(next));
     });
 
-    return DynamicColorBuilder(
+    return RepaintBoundary(
+      key: McpUiBridge.rootBoundaryKey,
+      child: DynamicColorBuilder(
       builder: (lightDynamic, darkDynamic) {
         // 把系统动态色原始 primary 存到 ThemeState 中；
         // 明暗两套齐全才采用，缺一侧回退种子色（沿用原逻辑）
@@ -864,6 +878,7 @@ class MainApp extends ConsumerWidget {
               // EscFallbackObserver 登记全屏页,桌面 ESC 路由级自动兜底
               navigatorObservers: [
                 appRouteObserver,
+                mcpRouteTracker,
                 keyboardFocusGuard,
                 JankNavObserver(),
                 EscFallbackObserver(),
@@ -999,6 +1014,7 @@ class MainApp extends ConsumerWidget {
           ),
         );
       },
+      ),
     );
   }
 }
@@ -1326,6 +1342,7 @@ class _MainPageState extends ConsumerState<MainPage>
       _lastTapTime = now;
       ref.read(barVisibilityProvider.notifier).state = 1.0;
       setState(() => _currentEntryId = entry.id);
+      McpAppState.currentTab = entry.id;
       return;
     }
 
@@ -1607,6 +1624,7 @@ class _MainPageState extends ConsumerState<MainPage>
     }
     if (mounted) {
       setState(() => _currentEntryId = NavEntryIds.home);
+      McpAppState.currentTab = NavEntryIds.home;
       Navigator.of(context).popUntil((route) => route.isFirst);
       navigatorKey.currentState?.popUntil((route) => route.isFirst);
     }
@@ -1670,6 +1688,7 @@ class _MainPageState extends ConsumerState<MainPage>
       if (id == _currentEntryId) return;
       ref.read(barVisibilityProvider.notifier).state = 1.0;
       setState(() => _currentEntryId = id);
+      McpAppState.currentTab = id;
     });
 
     // 通知、深链等外部入口按稳定 id 切换工作区，避免用户重排底栏后
@@ -1682,6 +1701,7 @@ class _MainPageState extends ConsumerState<MainPage>
       if (index < 0 || request.targetId == _currentEntryId) return;
       ref.read(barVisibilityProvider.notifier).state = 1.0;
       setState(() => _currentEntryId = request.targetId);
+      McpAppState.currentTab = request.targetId;
     });
 
     final destinations = [

@@ -1,0 +1,56 @@
+name: Sync upstream
+
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: sync-upstream
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout fork
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Merge upstream/main
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add upstream https://github.com/1molchuan/CFluxDo.git
+          git fetch upstream main
+
+          if git merge-base --is-ancestor upstream/main HEAD; then
+            echo "Already up to date with upstream/main."
+            exit 0
+          fi
+
+          BEFORE=$(git rev-parse HEAD)
+          # -X ours: 冲突块优先保留本 fork 的改动（MCP/包名/CI），
+          # 非冲突的上游更新正常合入。我们的功能都在独立文件里，正常不会冲突。
+          if git merge --no-edit -X ours upstream/main; then
+            git push origin HEAD:main
+            echo "Merged upstream/main into main."
+            echo "Before: $BEFORE"
+            echo "After:  $(git rev-parse HEAD)"
+          else
+            git merge --abort || true
+            gh issue create \
+              --title "Upstream sync failed: $(date -u +%Y-%m-%d)" \
+              --body "自动合并 upstream/main 失败，已中止本次合并，未改动 main。请手动处理冲突。日志见 ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
+              --label "upstream-sync" || true
+            exit 1
+          fi

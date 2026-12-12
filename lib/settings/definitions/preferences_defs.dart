@@ -9,6 +9,7 @@ import '../../l10n/s.dart';
 import '../../providers/ai_post_review_provider.dart';
 import '../../providers/ai_translation_provider.dart';
 import '../../providers/preferences_provider.dart';
+import '../../pages/mcp_settings_page.dart';
 import '../../providers/render_crash_provider.dart';
 import '../../providers/secret_store_provider.dart';
 import '../../services/crypto/crypto_key_store.dart';
@@ -80,6 +81,26 @@ List<SettingsGroup> buildPreferencesGroups(BuildContext context) {
           onChanged: (ref, v) => ref
               .read(preferencesProvider.notifier)
               .setClipboardTopicLinkDetection(v),
+        ),
+        ActionModel(
+          id: 'mcpServer',
+          title: Localizations.localeOf(context)
+                  .languageCode
+                  .toLowerCase()
+                  .startsWith('zh')
+              ? 'MCP 服务'
+              : 'MCP Server',
+          subtitle: Localizations.localeOf(context)
+                  .languageCode
+                  .toLowerCase()
+                  .startsWith('zh')
+              ? '让 AI 通过 MCP 控制应用、统一字号与热更新'
+              : 'Let AI control the app via MCP, unify fonts and hot-update',
+          icon: Symbols.hub_rounded,
+          onTap: (context, ref) => Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const McpSettingsPage()),
+          ),
         ),
       ],
     ),

@@ -65,7 +65,8 @@ android {
 
     defaultConfig {
         // cfluxdo 使用独立包名,可与官方 FluxDO 共存安装
-        applicationId = "com.github.molchuan.cfluxdo"
+        // MCP 分支再换成 u9v 命名空间，避免覆盖机主已装的 CFluxDo 正式版。
+        applicationId = "com.github.u9v.cfluxdo"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
