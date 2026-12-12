@@ -48,7 +48,7 @@ class McpServerRuntime {
   static final McpServerRuntime instance = McpServerRuntime._();
 
   static const String defaultToken = 'cfluxdo-mcp';
-  static const int defaultPort = 8765;
+  static const int defaultPort = 19000;
   static const String enabledKey = 'pref_mcp_enabled';
   static const String portKey = 'pref_mcp_port';
   static const String tokenKey = 'pref_mcp_token';

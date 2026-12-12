@@ -226,13 +226,18 @@ class McpHotUpdateService {
     final context = navigatorKey.currentContext;
     if (context != null) {
       final theme = Theme.of(context);
-      final baseStyle = MojianTheme.postBodyStyle(theme, 1.0);
+      final baseStyle = MojianTheme.postBodyStyle(
+        theme,
+        1.0,
+        applyUnified: false,
+      );
       if (baseStyle?.fontSize != null) {
         postBase = baseStyle!.fontSize!;
       }
       final currentStyle = MojianTheme.postBodyStyle(
         theme,
         _prefsState.contentFontScale,
+        applyUnified: false,
       );
       if (unified == null && currentStyle?.fontSize != null) {
         postBody = currentStyle!.fontSize!;

@@ -329,11 +329,16 @@ class MojianTheme {
   /// 段落预热按挂载处实际字样学习,各处必须同源)。
   /// 经典 = bodyMedium · 行高 1.5；墨笺 = 大一号、行高 1.72、正文墨色；
   /// Claude = 行高 1.6、正文深暖色。
-  static TextStyle? postBodyStyle(ThemeData theme, double contentFontScale) {
+  static TextStyle? postBodyStyle(
+    ThemeData theme,
+    double contentFontScale, {
+    bool applyUnified = true,
+  }) {
     final base = theme.textTheme.bodyMedium;
     // MCP 统一字号优先：首页话题卡标题与正文都直接使用同一个 sp，
     // 不再分别叠加 contentFontScale / titleFontSize 的差异。
-    final unified = ReadingFontScope.unifiedFontSize;
+    // applyUnified=false 用于读取“未统一时”的真实基础字号。
+    final unified = applyUnified ? ReadingFontScope.unifiedFontSize : null;
     final size = unified ?? (base?.fontSize ?? 14) * contentFontScale;
     final mj = theme.extension<MojianTokens>();
     if (mj != null) {

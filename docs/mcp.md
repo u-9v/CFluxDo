@@ -19,11 +19,11 @@
 
 ## 2. 连接 MCP
 
-MCP 服务只监听 `127.0.0.1`，默认端口 `8765`，默认令牌 `cfluxdo-mcp`。在手机上打开 App 后，用 adb 做端口转发：
+MCP 服务只监听 `127.0.0.1`，默认端口 `19000`，默认令牌 `cfluxdo-mcp`。在手机上打开 App 后，用 adb 做端口转发：
 
 ```bash
-adb forward tcp:8765 tcp:8765
-curl -s http://127.0.0.1:8765/health
+adb forward tcp:19000 tcp:19000
+curl -s http://127.0.0.1:19000/health
 ```
 
 MCP 客户端配置（Streamable HTTP）：
@@ -33,7 +33,7 @@ MCP 客户端配置（Streamable HTTP）：
   "mcpServers": {
     "cfluxdo": {
       "type": "http",
-      "url": "http://127.0.0.1:8765/mcp",
+      "url": "http://127.0.0.1:19000/mcp",
       "headers": {
         "Authorization": "Bearer cfluxdo-mcp"
       }
