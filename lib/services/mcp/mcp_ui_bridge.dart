@@ -424,10 +424,13 @@ class McpUiBridge {
   static int _nextPointer() => _pointerSeq++;
 
   static Rect _globalRect(SemanticsNode node) {
-    var transform = node.transform;
+    var transform = node.transform ?? Matrix4.identity();
     var parent = node.parent;
     while (parent != null) {
-      transform = parent.transform * transform;
+      final parentTransform = parent.transform;
+      if (parentTransform != null) {
+        transform = parentTransform * transform;
+      }
       parent = parent.parent;
     }
     return MatrixUtils.transformRect(transform, node.rect);
@@ -477,7 +480,6 @@ class McpUiBridge {
       SemanticsFlag.isSelected,
       SemanticsFlag.isHidden,
       SemanticsFlag.isReadOnly,
-      SemanticsFlag.isPassword,
       SemanticsFlag.isMultiline,
       SemanticsFlag.isLink,
       SemanticsFlag.isImage,

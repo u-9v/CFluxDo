@@ -10,6 +10,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../providers/preferences_provider.dart';
+import '../../providers/theme_provider.dart';
 import 'mcp_hot_update.dart';
 import 'mcp_tools.dart';
 import 'mcp_types.dart';

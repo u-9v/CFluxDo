@@ -162,7 +162,7 @@ class McpTools {
       'cfluxdo_font_get',
       '读取首页话题卡标题字号、帖子正文实际字号、正文缩放与是否统一。',
       _object({}),
-      (args) async => {'ok': true, **hotUpdate.effectiveFontState()},
+      (args) async => {'ok': true, ...hotUpdate.effectiveFontState()},
     ),
     _tool(
       'cfluxdo_font_set',

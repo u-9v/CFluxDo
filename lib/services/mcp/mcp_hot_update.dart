@@ -49,6 +49,11 @@ class McpHotUpdateService {
       await _savePreviousSnapshotOnce();
     }
 
+    final card = _asMap(bundle['topicCard']);
+    if (card != null) {
+      await _applyTopicCard(card, changes, warnings, errors);
+    }
+
     final fonts = _asMap(bundle['fonts']);
     if (fonts != null) {
       await _applyFonts(fonts, changes, errors);
@@ -57,11 +62,6 @@ class McpHotUpdateService {
     final theme = _asMap(bundle['theme']);
     if (theme != null) {
       await _applyTheme(theme, changes, errors);
-    }
-
-    final card = _asMap(bundle['topicCard']);
-    if (card != null) {
-      await _applyTopicCard(card, changes, warnings, errors);
     }
 
     final flags = _asMap(bundle['flags']);

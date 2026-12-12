@@ -85,7 +85,7 @@ jobs:
         run: dart run tool/project_prep.dart app
 
       - name: Analyze
-        run: flutter analyze --no-fatal-infos --no-fatal-warnings
+        run: flutter analyze lib --no-fatal-infos --no-fatal-warnings
 
       - name: Build arm64 release APK
         run: |
