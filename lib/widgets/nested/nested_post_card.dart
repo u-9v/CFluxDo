@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:app_icons/app_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -194,8 +196,20 @@ class _NestedPostCardState extends ConsumerState<NestedPostCard> {
       _expanded = cached;
       _collapsed = !cached && _hasReplies;
     } else {
-      _expanded = _visibleChildren.isNotEmpty;
+      // 默认展开回复：没有历史展开状态时，按偏好直接展开；子节点尚未
+      // 预加载时在首帧后拉第一页，避免只显示一个“展开回复”按钮。
+      final defaultExpand =
+          ref.read(preferencesProvider).defaultExpandReplies;
+      _expanded = defaultExpand && _hasReplies;
       _collapsed = false;
+      if (_expanded &&
+          _visibleChildren.isEmpty &&
+          widget.node.directReplyCount > 0) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted || !_expanded || _isLoadingMore) return;
+          unawaited(_loadChildren());
+        });
+      }
     }
 
     _listenChildCreated();
@@ -349,7 +363,10 @@ class _NestedPostCardState extends ConsumerState<NestedPostCard> {
       widget.onSourceStructureChanged?.call();
     } catch (e) {
       if (!mounted) return;
-      setState(() => _isLoadingMore = false);
+      setState(() {
+        _isLoadingMore = false;
+        _expanded = false;
+      });
     }
   }
 

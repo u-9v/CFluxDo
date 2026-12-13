@@ -268,6 +268,7 @@ class McpHotUpdateService {
       'longPressPreview': _prefsState.longPressPreview,
       'showSignatures': _prefsState.showSignatures,
       'showTopicCreationTime': _prefsState.showTopicCreationTime,
+      'defaultExpandReplies': _prefsState.defaultExpandReplies,
     };
     final snapshot = <String, Object?>{
       'topicCard': _prefsState.topicCardStyle.toJsonString(),
@@ -513,6 +514,13 @@ class McpHotUpdateService {
               entry.key,
               value,
               notifier.setShowTopicCreationTime,
+            );
+            break;
+          case 'defaultExpandReplies':
+            await setBool(
+              entry.key,
+              value,
+              notifier.setDefaultExpandReplies,
             );
             break;
           case 'anonymousShare':

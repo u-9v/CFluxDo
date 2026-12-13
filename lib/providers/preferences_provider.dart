@@ -257,6 +257,9 @@ class AppPreferences {
   /// 默认使用树形视图
   final bool defaultNestedView;
 
+  /// 帖子内的回复默认展开（平铺视图的内联回复）。
+  final bool defaultExpandReplies;
+
   /// 嵌套视图连接线样式
   final NestedLineStyle nestedLineStyle;
 
@@ -380,6 +383,7 @@ class AppPreferences {
     this.showSuggestedTopics = true,
     this.showTopicCreationTime = true,
     this.defaultNestedView = false,
+    this.defaultExpandReplies = true,
     this.nestedLineStyle = NestedLineStyle.auto,
     this.bookmarksOpenMode = BookmarksOpenMode.defaultRoute,
     this.forceDisableMultipartUpload = false,
@@ -454,6 +458,7 @@ class AppPreferences {
     bool? showSuggestedTopics,
     bool? showTopicCreationTime,
     bool? defaultNestedView,
+    bool? defaultExpandReplies,
     NestedLineStyle? nestedLineStyle,
     BookmarksOpenMode? bookmarksOpenMode,
     bool? forceDisableMultipartUpload,
@@ -546,6 +551,8 @@ class AppPreferences {
       showTopicCreationTime:
           showTopicCreationTime ?? this.showTopicCreationTime,
       defaultNestedView: defaultNestedView ?? this.defaultNestedView,
+      defaultExpandReplies:
+          defaultExpandReplies ?? this.defaultExpandReplies,
       nestedLineStyle: nestedLineStyle ?? this.nestedLineStyle,
       bookmarksOpenMode: bookmarksOpenMode ?? this.bookmarksOpenMode,
       forceDisableMultipartUpload:
@@ -650,6 +657,8 @@ class PreferencesNotifier extends StateNotifier<AppPreferences> {
   static const String _showTopicCreationTimeKey =
       'pref_show_topic_creation_time';
   static const String _defaultNestedViewKey = 'pref_default_nested_view';
+  static const String _defaultExpandRepliesKey =
+      'pref_default_expand_replies';
   static const String _nestedLineStyleKey = 'pref_nested_line_style';
   static const String _bookmarksOpenModeKey = 'pref_bookmarks_open_mode';
   static const String _maxConcurrentKey = 'pref_max_concurrent';
@@ -751,6 +760,8 @@ class PreferencesNotifier extends StateNotifier<AppPreferences> {
           showTopicCreationTime:
               _prefs.getBool(_showTopicCreationTimeKey) ?? true,
           defaultNestedView: _prefs.getBool(_defaultNestedViewKey) ?? false,
+          defaultExpandReplies:
+              _prefs.getBool(_defaultExpandRepliesKey) ?? true,
           nestedLineStyle: NestedLineStyle.fromString(
             _prefs.getString(_nestedLineStyleKey),
           ),
@@ -1183,6 +1194,11 @@ class PreferencesNotifier extends StateNotifier<AppPreferences> {
   Future<void> setDefaultNestedView(bool enabled) async {
     state = state.copyWith(defaultNestedView: enabled);
     await _prefs.setBool(_defaultNestedViewKey, enabled);
+  }
+
+  Future<void> setDefaultExpandReplies(bool enabled) async {
+    state = state.copyWith(defaultExpandReplies: enabled);
+    await _prefs.setBool(_defaultExpandRepliesKey, enabled);
   }
 
   Future<void> setNestedLineStyle(NestedLineStyle style) async {

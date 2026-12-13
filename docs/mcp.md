@@ -156,7 +156,7 @@ CFluxDo 原来有两套独立字号：
   `showTags`、`showReplies`、`showLikes`、`showViews`、`showExcerpt`、`showImages`、
   `allowExcerptFetch`、`animatedAvatar`
 - `flags.*`：`homeRefreshButton`、`homeFabRefreshOnScrollUp`、`autoPanguSpacing`、
-  `displayPanguSpacing`、`longPressPreview`、`showSignatures`、`showTopicCreationTime`、
+  `displayPanguSpacing`、`longPressPreview`、`showSignatures`、`showTopicCreationTime`、`defaultExpandReplies`、
   `anonymousShare`、`portraitLock`、`fullscreenSwipeBack`
 
 回滚：

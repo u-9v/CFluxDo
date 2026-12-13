@@ -464,6 +464,7 @@ class McpTools {
       _s('reading.longPressPreview', p.longPressPreview, 'boolean'),
       _s('reading.showSignatures', p.showSignatures, 'boolean'),
       _s('reading.showTopicCreationTime', p.showTopicCreationTime, 'boolean'),
+      _s('reading.defaultExpandReplies', p.defaultExpandReplies, 'boolean'),
       _s('home.refreshButton', p.homeRefreshButton, 'boolean'),
       _s('home.fabRefreshOnScrollUp', p.homeFabRefreshOnScrollUp, 'boolean'),
       _s('home.anonymousShare', p.anonymousShare, 'boolean'),
@@ -530,6 +531,9 @@ class McpTools {
         break;
       case 'reading.showTopicCreationTime':
         await notifier.setShowTopicCreationTime(value == true);
+        break;
+      case 'reading.defaultExpandReplies':
+        await notifier.setDefaultExpandReplies(value == true);
         break;
       case 'home.refreshButton':
         await notifier.setHomeRefreshButton(value == true);

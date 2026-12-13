@@ -187,6 +187,19 @@ class _PostFooterSectionState extends ConsumerState<PostFooterSection> {
   void initState() {
     super.initState();
     _syncState();
+    // 默认展开帖子内回复：先显示回复区，再异步拉第一页。
+    if (!widget.hideRepliesButton &&
+        !widget.useReplyDialog &&
+        widget.post.replyCount > 0 &&
+        ref.read(preferencesProvider).defaultExpandReplies) {
+      _showRepliesNotifier.value = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || !_showRepliesNotifier.value) return;
+        if (_replies.isEmpty && !_isLoadingRepliesNotifier.value) {
+          unawaited(_loadReplies());
+        }
+      });
+    }
   }
 
   @override
