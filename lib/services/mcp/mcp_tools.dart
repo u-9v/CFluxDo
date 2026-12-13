@@ -167,7 +167,7 @@ class McpTools {
     _tool(
       'cfluxdo_font_set',
       '分别设置字号。target=home 改首页标题；post 改正文缩放；both 直接把两处'
-          '统一到 sp；unified 同 both。sp 范围 13~18。',
+          '统一到 sp；unified 同 both。统一字号范围 10~32。',
       _object({
         'target': _string('home/post/both/unified'),
         'sp': _number('目标字号 sp'),
@@ -178,7 +178,7 @@ class McpTools {
     _tool(
       'cfluxdo_font_unify',
       '让首页话题卡标题与帖子正文严格使用同一字号（推荐后续操作用这个）。',
-      _object({'sp': _number('统一字号 13~18')}, requiredKeys: ['sp']),
+      _object({'sp': _number('统一字号 10~32')}, requiredKeys: ['sp']),
       (args) => _fontUnify(args),
     ),
     _tool(
@@ -677,7 +677,7 @@ class McpTools {
       'font': state,
       'message': state['equal'] == true
           ? '首页标题与帖子正文已统一为 ${state['home_title_sp']}sp'
-          : '字号未完全一致，请检查范围（13~18sp）',
+          : '字号未完全一致，请检查范围（10~32sp）',
     };
   }
 

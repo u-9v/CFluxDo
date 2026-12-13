@@ -111,7 +111,7 @@ CFluxDo 原来有两套独立字号：
 }
 ```
 
-`equal=true` 才表示两处实际渲染字号一致。可设置范围 13~18sp。
+`equal=true` 才表示两处实际渲染字号一致。可设置范围 10~32sp；首页标题滑块仍是 13~18sp，统一覆盖不受这个滑块限制。
 
 取消统一：
 
@@ -149,7 +149,7 @@ CFluxDo 原来有两套独立字号：
 
 支持字段：
 
-- `fonts.unifiedSp` / `fonts.unify` / `fonts.homeTitleSp` / `fonts.contentScale` / `fonts.postBodySp`
+- `fonts.unifiedSp`（10~32）/ `fonts.unify` / `fonts.homeTitleSp` / `fonts.contentScale` / `fonts.postBodySp`
 - `theme.mode`（system/light/dark）、`theme.uiStyle`（mojian/classic/claude/vscode）、
   `theme.fontFamily`（system/miSans）、`theme.serifTitles`
 - `topicCard.*`：`titleFontSize`、`maxCollapsedLines`、`avatarLayout`、`showAuthor`、

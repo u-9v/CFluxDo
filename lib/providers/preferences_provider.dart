@@ -894,7 +894,7 @@ class PreferencesNotifier extends StateNotifier<AppPreferences> {
   /// 传 null 取消统一，恢复 [contentFontScale] 与
   /// [TopicCardStyle.titleFontSize] 各自的独立控制。
   Future<void> setUnifiedReadingFontSize(double? sp) async {
-    final value = sp?.clamp(13.0, 18.0);
+    final value = sp == null ? null : ReadingFontScope.clamp(sp);
     if (state.unifiedReadingFontSize == value) return;
     state = state.copyWith(unifiedReadingFontSize: value);
     ReadingFontScope.unifiedFontSize = value;
